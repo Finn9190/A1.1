@@ -21,6 +21,12 @@ The exam parts follow the Goethe-Institut **"Start Deutsch 1"** (A1) format: **H
   - Transport pictures ("Sie fahren drei Stationen mit der U-Bahn")
   - Emails and text messages to write
 
+- **Learn and look things up:**
+  - **Grammar explained:** 31 short lessons, one for every grammar topic from A1.1 to A2.2. Each has the rule in one sentence, tables, examples you can listen to, typical mistakes and a "Practise this topic" button.
+  - **Help while practising:** grammar questions show a 💡 tip with the rule. After answering there is a 📘 link to the full explanation, then back to the question.
+  - **Useful phrases (Redemittel):** 22 situations, from greetings and directions up to suggestions, opinions, advice, complaints, phone calls, planning together and formal emails. Every phrase has audio and an English translation.
+  - **Exam guide:** how Start Deutsch 1 and Goethe-Zertifikat A2 work, part by part, with timings, scoring and tips, plus how to write an email.
+  - **Writing help:** inside every writing task, tap ready-made phrases (greeting, useful sentences, sign-off) to add them to the text. Speaking tasks show matching phrases.
 - **10 new questions.** One click gives a fresh mixed round. The app shows questions she hasn't seen yet first, brings back weak topics more often, and repeats earlier mistakes.
 - **Mock exam (Probeprüfung).** A timed simulation of all four parts:
   - Hören: 15 tasks. Each recording plays at most twice.
@@ -36,7 +42,7 @@ The exam parts follow the Goethe-Institut **"Start Deutsch 1"** (A1) format: **H
 - **English / German switch.** The button is always in the top bar. Instructions and explanations switch language; the exercises stay in German.
 - **Listening** uses the browser's German voice, so no audio files are needed. **Speaking** uses the microphone through speech recognition. It works best in Chrome or Edge.
 
-### Where the 3,500+ questions come from
+### Where the 3,700+ questions come from
 
 - About 300 are written by hand: listening dialogues, announcements and phone messages; reading emails, ads and signs; grammar gaps; set phrases; forms; writing tasks and speaking cards.
 - The rest are built from templates over the vocabulary list: der/die/das, plurals, meanings, typing words, accusative, er/sie/es, mein/dein/Ihr and verb forms.
@@ -79,6 +85,9 @@ All content is in plain JavaScript files in `js/data/`:
 | `a12.js` | All A1.2 content (vocabulary, Perfekt list, listening, reading, grammar, writing, speaking) |
 | `a2.js` | All A2.1 and A2.2 content, including A2 speaking cards (talk about yourself, plan together) |
 | `uebungen.js` | Course-book style exercises for every level: typed gaps, "Was passt?" pairs, more emails |
+| `a2plus.js` | Extra A2 grammar (dative verbs, stellen/stehen, ein + adjective, deshalb/trotzdem, Futur, jemand/niemand), listening, reading, writing, speaking |
+| `lessons.js` | Grammar explanations, exam guides and the email guide |
+| `redemittel.js` | Useful phrases by situation |
 
 After editing, run the check:
 

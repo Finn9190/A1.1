@@ -864,6 +864,71 @@ window.A1 = window.A1 || {};
   mcWith(sg ? 'wird' : 'werden', [sg ? 'werden' : 'wird', sg ? 'ist' : 'sind']))));
   LEVEL = 'A1.1';
 
+
+  // ---------------- More A2 templates (dative verbs, possessives, stellen/stehen, ein + adjective, Futur) ----------------
+  LEVEL = 'A2.1';
+  const PD = [['ich', 'mir', 'mich'], ['du', 'dir', 'dich'], ['er', 'ihm', 'ihn'], ['sie', 'ihr', 'sie'], ['wir', 'uns', 'uns'], ['ihr', 'euch', 'euch'], ['Sie', 'Ihnen', 'Sie']];
+  A2T.DATIV_VERBS.forEach(([frame, verb], i) => add(`dverb-${i}`, 'grammatik', 'g_dativ', () => {
+    let row = pick(PD);
+    if (/Kannst du/.test(frame) && row[0] === 'du') row = PD[0];
+    if (/Ich danke|Ich antworte/.test(frame) && row[0] === 'ich') row = PD[1];
+    if (/Wir gratulieren/.test(frame) && row[0] === 'wir') row = PD[2];
+    const d = [row[2] !== row[1] ? row[2] : 'sich', pick(PD.filter((r) => r[1] !== row[1]).map((r) => r[1]))];
+    return Object.assign({ id: `dverb-${i}`, skill: 'grammatik', topic: 'g_dativ', type: 'mc', task: TASK.pronDat, q: `${frame} (${row[0]})`, hintText: `${verb} + Dativ`,
+      ex: { en: `${verb} always takes the dative: ${row[0]} → ${row[1]}. Dative pronouns: mir, dir, ihm, ihr, uns, euch, Ihnen.`, de: `${verb} + Dativ: ${row[0]} → ${row[1]}` } }, mcWith(row[1], d));
+  }));
+  const POSS_FORMS = { mein: { der: 'meinem', das: 'meinem', die: 'meiner' }, dein: { der: 'deinem', das: 'deinem', die: 'deiner' }, sein: { der: 'seinem', das: 'seinem', die: 'seiner' }, ihr: { der: 'ihrem', das: 'ihrem', die: 'ihrer' } };
+  A2T.POSS_DAT.forEach((w) => {
+    const n = nounBy(w); if (!n) return;
+    add(`possd-${nounKey(n)}`, 'grammatik', 'g_dativ', () => {
+      const p = pick(Object.keys(POSS_FORMS));
+      const right = POSS_FORMS[p][n.art];
+      const opts = uniq([right, p + (n.art === 'die' ? 'em' : 'er'), p + 'en', p + 'e']).slice(0, 3);
+      return Object.assign({ id: `possd-${nounKey(n)}`, skill: 'grammatik', topic: 'g_dativ', type: 'mc', task: TASK.dativ, visual: n.emoji,
+        q: `${pick(['Ich fahre mit', 'Ich telefoniere oft mit', 'Wir essen heute bei', 'Ich spreche morgen mit'])} ___ ${n.word}. (${p})`,
+        ex: { en: `After mit/bei (dative): ${n.art} → ${p}${n.art === 'die' ? 'er' : 'em'}. Plural: ${p}en.`, de: `Dativ: ${right} ${n.word}` } }, mcFromFirst(opts));
+    });
+  });
+  A2T.STELLEN.forEach(([obj, wohin, wo, action, position], i) => add(`stell-${i}`, 'grammatik', 'g_wechsel', () => {
+    const forms = (inf) => conjugate(inf);
+    const isAction = Math.random() < 0.5;
+    const [subj, pi] = pick([['Ich', 0], ['Wir', 3], ['Maria', 2]]);
+    const objNom = obj.replace(/^den /, 'der ');
+    const posSubj = objNom.charAt(0).toUpperCase() + objNom.slice(1);
+    const q = isAction ? `${subj} ___ ${obj} ${wohin}.` : `${posSubj} ___ ${wo}.`;
+    const right = isAction ? forms(action)[pi] : forms(position)[2];
+    const wrong = isAction ? [forms(position)[pi], forms(action)[pi === 2 ? 0 : 2]] : [forms(action)[2], forms(position)[3]];
+    return Object.assign({ id: `stell-${i}`, skill: 'grammatik', topic: 'g_wechsel', type: 'mc', task: TASK.gap, q,
+      ex: { en: `${action} = put (action, wohin? → accusative). ${position} = be (position, wo? → dative).`, de: `${action} = Wohin? (Akk.) · ${position} = Wo? (Dat.)` } },
+    mcWith(right, wrong));
+  }));
+  LEVEL = 'A2.2';
+  const EIN = { der: ['ein', 'einen'], die: ['eine', 'eine'], das: ['ein', 'ein'] };
+  const END_NOM = { der: 'er', die: 'e', das: 'es' }, END_AKK = { der: 'en', die: 'e', das: 'es' };
+  A2T.ADJ_NOUNS.forEach((w) => {
+    const n = nounBy(w); if (!n) return;
+    add(`adji-${nounKey(n)}`, 'grammatik', 'g_adjektiv', () => {
+      const adj = pick(A2T.ADJ_WORDS);
+      const akk = Math.random() < 0.5;
+      const art = EIN[n.art][akk ? 1 : 0];
+      const end = (akk ? END_AKK : END_NOM)[n.art];
+      const q = akk ? `Ich kaufe ${art} ___ ${n.word}. (${adj})` : `Das ist ${art} ___ ${n.word}. (${adj})`;
+      const others = ['er', 'e', 'es', 'en'].filter((x) => x !== end);
+      return Object.assign({ id: `adji-${nounKey(n)}`, skill: 'grammatik', topic: 'g_adjektiv', type: 'mc', task: TASK.gap, visual: n.emoji, q,
+        ex: { en: `After ein the adjective shows the gender: ein neuer (der), eine neue (die), ein neues (das); accusative masculine: einen neuen. → ${art} ${adj}${end} ${n.word}.`, de: `${art} ${adj}${end} ${n.word}` } },
+      mcFromFirst([adj + end].concat(sample(others, 2).map((e) => adj + e))));
+    });
+  });
+  const WERDEN = ['werde', 'wirst', 'wird', 'werden', 'werdet'];
+  const WURDE = ['würde', 'würdest', 'würde', 'würden', 'würdet'];
+  A2T.FUTUR.forEach((frame, i) => add(`fut-${i}`, 'grammatik', 'g_futur', () => {
+    const [subj, pi] = pick(SUBJ5);
+    return Object.assign({ id: `fut-${i}`, skill: 'grammatik', topic: 'g_futur', type: 'mc', task: TASK.gap, q: frame.replace('{S}', cap(subj)),
+      ex: { en: `Future: werden + infinitive at the end. werden: ich werde, du wirst, er wird, wir werden, ihr werdet.`, de: `Futur: werden + Infinitiv → ${WERDEN[pi]}` } },
+    mcWith(WERDEN[pi], [WURDE[pi], pick(WERDEN.filter((x) => x !== WERDEN[pi]))]));
+  }));
+  LEVEL = 'A1.1';
+
   // ---------------- Public API ----------------
   const byId = {};
   entries.forEach((e) => { byId[e.id] = e; });

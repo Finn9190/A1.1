@@ -95,7 +95,11 @@
       const n = arg === 'schreiben' ? 3 : arg === 'sprechen' ? 5 : 10;
       return shuffle(choose((e) => e.skill === arg, n));
     }
-    if (mode === 'topic') return shuffle(choose((e) => e.topic === arg && !(e.skill === 'schreiben' && e.part === 2), 10));
+    if (mode === 'topic') {
+      const list = choose((e) => e.topic === arg && !(e.skill === 'schreiben' && e.part === 2), 10);
+      // From a lesson of another level: use that level's questions anyway
+      return shuffle(list.length ? list : sample(A1.bank.entries.filter((e) => e.topic === arg), 10));
+    }
     if (mode === 'mistakes') return dueMistakes().slice(0, 10).map((id) => A1.bank.byId[id]);
     return [];
   }
@@ -317,6 +321,15 @@
         </aside>
       </div>
 
+      <section class="block" aria-labelledby="learn-h">
+        <h2 id="learn-h">${esc(t('learnTitle'))}</h2>
+        <div class="tiles learn-tiles">
+          <button type="button" class="tile tile-learn" data-act="lessons"><span class="tile-icon" aria-hidden="true">📘</span><span class="tile-name">${esc(t('lessonsTitle'))}<span class="tile-sub">${esc(t('lessonsSub'))}</span></span></button>
+          <button type="button" class="tile tile-learn" data-act="phrases"><span class="tile-icon" aria-hidden="true">💬</span><span class="tile-name">${esc(t('phrasesTitle'))}<span class="tile-sub">${esc(t('phrasesSub'))}</span></span></button>
+          <button type="button" class="tile tile-learn" data-act="examguide"><span class="tile-icon" aria-hidden="true">🎯</span><span class="tile-name">${esc(t('examTitle'))}<span class="tile-sub">${esc(t('examSub'))}</span></span></button>
+        </div>
+      </section>
+
       <section class="block" aria-labelledby="skills-h">
         <h2 id="skills-h">${esc(t('bySkill'))}</h2>
         <div class="tiles">${skillTiles}</div>
@@ -420,6 +433,7 @@
       <p class="stamp-text">${esc(selfRated ? (ok ? 'Gut gemacht!' : half ? 'Weiter üben!' : 'Nicht aufgeben!') : ok ? t('stampRight') : half ? t('stampHalf') : t('stampWrong'))}</p>
       ${detail}
       <p class="explain">${esc(L(it.ex))}</p>
+      ${A1.LESSONS[it.topic] ? `<button type="button" class="link" data-act="openLesson" data-id="${it.topic}" data-from="quiz">📘 ${esc(t('explainLink'))}: ${esc(L(A1.LESSONS[it.topic].title))}</button>` : ''}
     </div>`;
   }
 
@@ -526,12 +540,28 @@
       ${pointList(it.points, cur.text, false)}
       <textarea id="msg" class="input textarea" rows="7" placeholder="${esc(t('writeHere'))}" data-bind="text" ${cur.revealed ? 'readonly' : ''}>${esc(cur.text)}</textarea>
       <p class="muted small" id="wordcount">${esc(t('words', { n: words }))}</p>
-      ${cur.revealed ? '' : `${umlautBar('msg')}<div class="row">${btn('reveal', t('showModel'), 'btn-primary')}</div>`}
+      ${cur.revealed ? '' : `${umlautBar('msg')}${writeHelp()}<div class="row">${btn('reveal', t('showModel'), 'btn-primary')}</div>`}
       ${cur.revealed ? `<div class="reveal">
         <p class="eyebrow">${esc(t('covered'))}</p>${pointList(all, cur.text.toLowerCase(), true)}
         <p class="eyebrow">${esc(t('example'))}</p><div class="model">${esc(it.model)}</div>
         ${rateBlock(cur)}</div>` : ''}`;
   }
+
+  function writeHelp() {
+    const g = A1.EMAIL_GUIDE;
+    const chips = (arr) => arr.map((x) => `<button type="button" class="chip chip-small" data-act="insert" data-text="${esc(x)}">${esc(x)}</button>`).join('');
+    const block = (k) => `<div class="help-col"><p class="eyebrow">${esc(L(g[k].title))}</p><div class="chips">${chips(g[k].start)}${chips(g[k].lines)}${chips(g[k].end)}</div></div>`;
+    return `<details class="tip help"><summary>✍️ ${esc(t('writeHelp'))}</summary>
+      <p class="small">${esc(L(g.steps))}</p><p class="small muted">${esc(t('writeHelpNote'))}</p>
+      <div class="help-cols">${block('informal')}${block('formal')}</div></details>`;
+  }
+  function phraseHelp(mode) {
+    const ids = A1.PHRASE_HELP[mode];
+    if (!ids) return '';
+    const groups = A1.PHRASEBOOK.filter((g) => ids.includes(g.id));
+    return `<details class="tip help"><summary>💬 ${esc(t('phrasesTitle'))}</summary>${groups.map((g) => `<p class="eyebrow">${g.icon} ${esc(L(g.title))}</p>${phraseList(g.phrases)}`).join('')}</details>`;
+  }
+  const phraseList = (ps) => `<ul class="phrases">${ps.map(([de, en]) => `<li><button type="button" class="say" data-act="say" data-text="${esc(de)}" aria-label="Anhören">🔊</button><span><span class="ph-de">${esc(de)}</span><span class="ph-en">${esc(en)}</span></span></li>`).join('')}</ul>`;
 
   function bodySpeak(it, cur) {
     let card = '';
@@ -550,6 +580,7 @@
         ${ui.micError ? `<p class="note small">${esc(ui.micError === 'not-allowed' || ui.micError === 'service-not-allowed' ? t('micBlocked') : t('micError'))}</p>` : ''}`;
       } else mic = `<p class="note small">${esc(t('micUnsupported'))}</p>`;
     }
+    if (!cur.revealed) card += phraseHelp(it.mode);
     const said = cur.transcript ? `<div class="said"><p class="eyebrow">${esc(t('youSaid'))}</p><p id="said">${esc(cur.transcript)}</p></div>` : '<div class="said" hidden><p class="eyebrow"></p><p id="said"></p></div>';
     const hasPoints = it.points && it.points.length;
     return `${card}${mic}${said}
@@ -620,6 +651,7 @@
       <article class="sheet question" aria-live="polite">
         <div class="tags"><span class="chip-static skill-${it.skill}">${A1.SKILLS[it.skill].icon} ${esc(skillName(it.skill))}</span>${partChip}<span class="chip-static muted">${esc(topicName(it.topic))}</span>${it.level && it.level !== 'all' ? `<span class="chip-static level-chip">${esc(it.level)}</span>` : ''}</div>
         <p class="task">${esc(L(it.task))}</p>
+        ${!cur.done && ss.feedback && A1.LESSONS[it.topic] ? `<details class="tip"><summary>💡 ${esc(t('tip'))}</summary><p>${md(L(A1.LESSONS[it.topic].rule))}</p><button type="button" class="link" data-act="openLesson" data-id="${it.topic}" data-from="quiz">📘 ${esc(t('explainLink'))}</button></details>` : ''}
         ${it.audio ? audioBlock(it, cur, ss) : ''}
         ${it.type === 'type' || it.type === 'form' || it.type === 'write' || it.type === 'speak' ? (it.visual ? promptBlock({ visual: it.visual }) : '') : promptBlock(it)}
         ${body}
@@ -787,6 +819,60 @@
     const adj = !topic || topic === 'alltag' ? A1.adjectives.filter(levelOk).map((a) => ({ de: a.word, en: a.en, emoji: '', extra: a.opp ? `↔ ${a.opp}` : '' })) : [];
     return shuffle(nouns.concat(verbs, adj)).slice(0, 20);
   }
+  // **bold** in lesson texts
+  const md = (s) => esc(s).replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
+  const tableHTML = (rows) => `<div class="table-wrap"><table class="gtable"><thead><tr>${rows[0].map((c) => `<th>${md(c)}</th>`).join('')}</tr></thead><tbody>${rows.slice(1).map((r) => `<tr>${r.map((c, i) => (i === 0 ? `<th scope="row">${md(c)}</th>` : `<td>${md(c)}</td>`)).join('')}</tr>`).join('')}</tbody></table></div>`;
+  const maxLevelIdx = () => Math.max(...S.levels.map((l) => LEVELS.indexOf(l)));
+
+  function viewLessons() {
+    const all = ui.allLessons;
+    const groups = LEVELS.filter((l) => all || LEVELS.indexOf(l) <= maxLevelIdx()).map((l) => {
+      const ls = A1.LESSON_ORDER.map((id) => A1.LESSONS[id]).filter((x) => x.level === l);
+      return `<section class="block"><h2><span class="chip-static level-chip">${l}</span> ${esc(t('levelWord'))} ${l}</h2>
+        <div class="lesson-list">${ls.map((x) => `<button type="button" class="lesson-card" data-act="openLesson" data-id="${x.id}">
+          <span class="lesson-title">${esc(L(x.title))}</span><span class="lesson-rule">${md(L(x.rule))}</span></button>`).join('')}</div></section>`;
+    }).join('');
+    return `<h1>📘 ${esc(t('lessonsTitle'))}</h1><p class="lead">${esc(t('lessonsLead'))}</p>
+      <div class="row">${btn('toggleAllLessons', all ? t('showMyLevels') : t('showAllLevels'), 'btn-ghost btn-small')}${btn('home', t('backHome'), 'btn-ghost btn-small')}</div>${groups}`;
+  }
+
+  function viewLesson() {
+    const x = A1.LESSONS[ui.lessonId];
+    if (!x) return viewLessons();
+    const fromQuiz = ui.lessonFrom === 'quiz' && S.session && S.session.i < S.session.items.length;
+    return `<article class="lesson">
+      <p class="eyebrow"><span class="chip-static level-chip">${x.level}</span> ${esc(t('lessonsTitle'))}</p>
+      <h1>${esc(L(x.title))}</h1>
+      <div class="rule-box"><p class="eyebrow">${esc(t('ruleLabel'))}</p><p>${md(L(x.rule))}</p></div>
+      ${x.parts.map((p) => `<section class="lesson-part"><p>${md(L(p))}</p>${p.table ? tableHTML(p.table) : ''}</section>`).join('')}
+      ${x.ex.length ? `<section class="lesson-part"><h2>${esc(t('examplesLabel'))}</h2>${phraseList(x.ex)}</section>` : ''}
+      ${x.oops.length ? `<section class="lesson-part"><h2>${esc(t('mistakesLabel'))}</h2><ul class="oops">${x.oops.map(([w, r, en, de]) => `<li><span class="wrong">✗ ${esc(w)}</span><span class="right">✓ ${esc(r)}</span><span class="why">${esc(S.lang === 'de' ? de : en)}</span></li>`).join('')}</ul></section>` : ''}
+      <div class="row">${fromQuiz ? btn('backToQuiz', '← ' + t('backToQuestion'), 'btn-primary btn-big') : btn('topic', t('practiseTopic'), 'btn-primary btn-big', `data-arg="${x.id}"`)}
+        ${fromQuiz ? '' : btn('lessons', t('allLessons'), 'btn-ghost')}</div>
+    </article>`;
+  }
+
+  function viewPhrases() {
+    const groups = A1.PHRASEBOOK.filter((g) => ui.allLessons || LEVELS.indexOf(g.level) <= maxLevelIdx());
+    return `<h1>💬 ${esc(t('phrasesTitle'))}</h1><p class="lead">${esc(t('phrasesLead'))}</p>
+      <div class="row">${btn('toggleAllLessons', ui.allLessons ? t('showMyLevels') : t('showAllLevels'), 'btn-ghost btn-small')}${btn('home', t('backHome'), 'btn-ghost btn-small')}</div>
+      <div class="phrase-groups">${groups.map((g) => `<section class="sheet phrase-group"><h2>${g.icon} ${esc(L(g.title))} <span class="chip-static level-chip">${g.level}</span></h2>${phraseList(g.phrases)}</section>`).join('')}</div>`;
+  }
+
+  function viewExamGuide() {
+    const order = isA2Format() ? ['a2', 'a1'] : ['a1', 'a2'];
+    const g = A1.EMAIL_GUIDE;
+    const exams = order.map((id) => A1.EXAMS.find((e) => e.id === id)).map((e) => `<section class="sheet exam-card">
+      <h2>${esc(e.title)}</h2><p class="lead">${esc(L(e.total))}</p>
+      <div class="exam-parts">${e.parts.map(([name, time, what, tip]) => `<div class="exam-part"><h3>${esc(name)} <span class="muted small">${esc(time)}</span></h3><p>${esc(L(what))}</p><p class="exam-tip">💡 ${esc(L(tip))}</p></div>`).join('')}</div>
+      <div class="row">${btn('mock', t('mockTitle'), 'btn-primary')}</div></section>`).join('');
+    const list = (arr) => `<ul class="plain">${arr.map((x) => `<li>${esc(x)}</li>`).join('')}</ul>`;
+    return `<h1>🎯 ${esc(t('examTitle'))}</h1><p class="lead">${esc(t('examLead'))}</p>${exams}
+      <section class="sheet exam-card"><h2>✉️ ${esc(t('emailGuide'))}</h2><p>${esc(L(g.steps))}</p>
+        <div class="help-cols">${['informal', 'formal'].map((k) => `<div class="help-col"><h3>${esc(L(g[k].title))}</h3><p class="eyebrow">${esc(t('emailStart'))}</p>${list(g[k].start)}<p class="eyebrow">${esc(t('emailMiddle'))}</p>${list(g[k].lines)}<p class="eyebrow">${esc(t('emailEnd'))}</p>${list(g[k].end)}</div>`).join('')}</div></section>
+      <div class="row">${btn('home', t('backHome'), 'btn-ghost')}</div>`;
+  }
+
   function viewFlash() {
     const f = ui.flash;
     const topics = Object.keys(A1.TOPICS).filter((k) => !k.startsWith('g_') && (A1.nouns.some((n) => n.topic === k && levelOk(n)) || A1.verbs.some((v) => v.topic === k && levelOk(v))));
@@ -828,6 +914,10 @@
     if (view === 'quiz') html = viewQuiz();
     else if (view === 'progress') html = viewProgress();
     else if (view === 'flash') html = viewFlash();
+    else if (view === 'lessons') html = viewLessons();
+    else if (view === 'lesson') html = viewLesson();
+    else if (view === 'phrases') html = viewPhrases();
+    else if (view === 'exam') html = viewExamGuide();
     else html = viewHome();
     main.innerHTML = html;
     main.dataset.view = view;
@@ -901,6 +991,25 @@
     newSet: () => { const ss = S.session; startSession(ss.mode, ss.arg); },
     progress: () => { ui.msg = null; ui.copyMsg = null; ui.resetAsk = false; go('progress'); },
     flash: () => { ui.flash = null; go('flash'); },
+    lessons: () => { SP.stop(); go('lessons'); },
+    phrases: () => go('phrases'),
+    examguide: () => go('exam'),
+    openLesson: (el) => { SP.stop(); ui.lessonId = el.dataset.id; ui.lessonFrom = el.dataset.from || null; go('lesson'); },
+    backToQuiz: () => { SP.stop(); go('quiz'); },
+    toggleAllLessons: () => { ui.allLessons = !ui.allLessons; render(); },
+    say: (el) => SP.speak([['A', el.dataset.text.replace(/ \/ /g, '. ').replace(/…/g, '')]], { rate: S.rate, voiceURI: S.voiceURI }),
+    insert: (el) => {
+      const ta = document.getElementById('msg');
+      if (!ta || ta.readOnly) return;
+      const txt = el.dataset.text.replace(/ \(semi-formal\)$/, '');
+      const s0 = ta.selectionStart ?? ta.value.length, e0 = ta.selectionEnd ?? ta.value.length;
+      const before = ta.value.slice(0, s0);
+      const sep = before && !/[\s\n]$/.test(before) ? (/[,.!?]$/.test(txt) && /^(Sehr|Liebe|Lieber|Hallo|Mit|Viele|Liebe Grüße|Bis)/.test(txt) ? '\n' : ' ') : '';
+      const ins = sep + txt + (/,$/.test(txt) ? '\n' : '');
+      ta.value = before + ins + ta.value.slice(e0);
+      ta.focus(); ta.setSelectionRange(s0 + ins.length, s0 + ins.length);
+      ta.dispatchEvent(new Event('input', { bubbles: true }));
+    },
     resume: () => go('quiz'),
     discard: () => { S.session = null; save(); render(); },
     quit: () => { SP.stop(); SP.stopListening(); ui.listening = false; const ss = S.session; if (ss && ss.results.filter(Boolean).length && ss.i > 0) { ss.items = ss.items.slice(0, ss.i + (ss.cur && ss.cur.done ? 1 : 0)); ss.i = ss.items.length; ss.stoppedEarly = true; save(); render(); } else { S.session = null; save(); go('home'); } },

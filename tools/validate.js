@@ -9,7 +9,7 @@ const root = path.join(__dirname, '..');
 const ctx = { window: {}, console };
 ctx.window = ctx;
 vm.createContext(ctx);
-['js/data/vocab.js', 'js/data/hoeren.js', 'js/data/lesen.js', 'js/data/grammatik.js', 'js/data/schreiben.js', 'js/data/sprechen.js', 'js/data/a12.js', 'js/data/a2.js', 'js/data/uebungen.js', 'js/util.js', 'js/bank.js']
+['js/data/vocab.js', 'js/data/hoeren.js', 'js/data/lesen.js', 'js/data/grammatik.js', 'js/data/schreiben.js', 'js/data/sprechen.js', 'js/data/a12.js', 'js/data/a2.js', 'js/data/uebungen.js', 'js/data/a2plus.js', 'js/data/lessons.js', 'js/data/redemittel.js', 'js/util.js', 'js/bank.js']
   .forEach((f) => vm.runInContext(fs.readFileSync(path.join(root, f), 'utf8'), ctx, { filename: f }));
 
 const { entries } = ctx.A1.bank;
