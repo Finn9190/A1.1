@@ -40,7 +40,7 @@
     return 1 - a.ok / a.n;
   }
   // Unseen questions first, weak topics more often, never the same group twice.
-  const LEVELS = ['A1.1', 'A1.2', 'A2.1', 'A2.2'];
+  const LEVELS = ['A1.1', 'A1.2', 'A2.1', 'A2.2', 'B1.1', 'B1.2'];
   // Older versions stored a single level ('A1.1', 'A1.2' or 'both')
   if (!Array.isArray(S.levels)) S.levels = S.level === 'both' ? ['A1.1', 'A1.2'] : [S.level || 'A1.1'];
   delete S.level;
@@ -51,12 +51,21 @@
     const a = sortLv(ls).join('+');
     if (a === 'A1.1+A1.2') return 'A1';
     if (a === 'A2.1+A2.2') return 'A2';
+    if (a === 'B1.1+B1.2') return 'B1';
     if (a === 'A1.1+A1.2+A2.1+A2.2') return 'A1 + A2';
+    if (a === 'A2.1+A2.2+B1.1+B1.2') return 'A2 + B1';
+    if (a === LEVELS.join('+')) return 'A1 – B1';
     return sortLv(ls).join(' + ');
   };
-  const stampLabel = () => { const l = levelLabel(S.levels); return l.length > 6 ? 'A1–A2' : l; };
-  const isA2Format = () => S.levels.some((l) => l.startsWith('A2'));
-  const sections = (ss) => (ss && ss.format === 'A2' ? A1.SECTIONS_A2 : A1.SECTIONS);
+  const stampLabel = () => {
+    const l = levelLabel(S.levels);
+    if (l.length <= 6) return l;
+    const s2 = sortLv(S.levels);
+    return `${s2[0].slice(0, 2)}–${s2[s2.length - 1].slice(0, 2)}`;
+  };
+  const examFormat = () => (S.levels.some((l) => l.startsWith('B1')) ? 'B1' : S.levels.some((l) => l.startsWith('A2')) ? 'A2' : 'A1');
+  const isA2Format = () => examFormat() !== 'A1';
+  const sections = (ss) => (ss && ss.format === 'B1' ? A1.SECTIONS_B1 : ss && ss.format === 'A2' ? A1.SECTIONS_A2 : A1.SECTIONS);
   function choose(filter, n, exclude) {
     const ex = exclude || new Set();
     const scored = A1.bank.entries.filter((e) => levelOk(e) && filter(e) && !ex.has(e.id))
@@ -106,7 +115,18 @@
 
   function buildMock() {
     const sec = (key, list) => list.map((e) => Object.assign(e.make(), { section: key, level: e.level }));
-    const a1 = (e) => !e.level.startsWith('A2');
+    const a1 = (e) => e.level === 'all' || e.level.startsWith('A1');
+    if (examFormat() === 'B1') {
+      const b1 = (e) => e.level.startsWith('B1');
+      const grp = (f) => { const g = choose((e) => b1(e) && f(e) && e.group, 1)[0]; return g ? A1.bank.entries.filter((e) => e.group === g.group) : []; };
+      const hoeren = choose((e) => b1(e) && e.skill === 'hoeren' && e.part === 1 && !e.group, 5)
+        .concat(grp((e) => e.skill === 'hoeren' && e.part === 2), grp((e) => e.skill === 'hoeren' && e.part === 3), grp((e) => e.skill === 'hoeren' && e.part === 4));
+      const lesen = grp((e) => e.skill === 'lesen' && e.part === 1).concat(grp((e) => e.skill === 'lesen' && e.part === 2),
+        choose((e) => b1(e) && e.skill === 'lesen' && e.part === 3, 5), grp((e) => e.skill === 'lesen' && e.part === 4), grp((e) => e.skill === 'lesen' && e.part === 5));
+      const schreiben = [1, 2, 3].flatMap((pt) => choose((e) => b1(e) && e.skill === 'schreiben' && e.part === pt, 1));
+      const sprechen = choose((e) => b1(e) && /plan-/.test(e.id), 1).concat(choose((e) => b1(e) && /praes-/.test(e.id), 1), choose((e) => b1(e) && /react-/.test(e.id), 1));
+      return sec('hoeren', hoeren).concat(sec('lesen', lesen), sec('schreiben', schreiben), sec('sprechen', sprechen));
+    }
     if (isA2Format()) {
       const a2 = (e) => e.level.startsWith('A2');
       const grp = (f) => { const g = choose((e) => a2(e) && f(e) && e.group, 1)[0]; return g ? A1.bank.entries.filter((e) => e.group === g.group) : []; };
@@ -135,7 +155,7 @@
     else items = buildEntries(mode, arg).map((e) => Object.assign(e.make(), { level: e.level }));
     if (!items.length) { ui.msg = t('emptyPool'); render(); return; }
     S.session = {
-      mode, arg, items, i: 0, results: [], cur: null, level: levelLabel(S.levels), format: mode === 'mock' && isA2Format() ? 'A2' : 'A1',
+      mode, arg, items, i: 0, results: [], cur: null, level: levelLabel(S.levels), format: mode === 'mock' ? examFormat() : 'A1',
       feedback: mode !== 'mock', maxPlays: mode === 'mock' ? 2 : null,
       introDone: {}, secStart: {}, started: Date.now(),
     };
@@ -291,7 +311,7 @@
           </button>
           <button type="button" class="action" data-act="mock">
             <span class="action-title">${esc(t('mockTitle'))}</span>
-            <span class="action-sub">${esc(t(isA2Format() ? 'mockSubA2' : 'mockSub'))}</span>
+            <span class="action-sub">${esc(t({ A1: 'mockSub', A2: 'mockSubA2', B1: 'mockSubB1' }[examFormat()]))}</span>
             ${lastMock ? `<span class="action-meta">${esc(t('lastMock', { p: lastMock.total }))}</span>` : ''}
           </button>
           <div class="action-pair">
@@ -570,6 +590,8 @@
     else if (it.mode === 'request') card = `<div class="card-speak card-topic"><p class="card-emoji" aria-hidden="true">${it.emoji}</p><p class="card-word">${esc(it.word)}</p></div>`;
     else if (it.mode === 'monolog') card = `<div class="card-speak"><p class="card-theme">Thema: ${esc(it.theme)}</p>${pointList(it.points, '', false)}</div>`;
     else if (it.mode === 'plan') card = `<div class="card-speak"><p class="situation">${esc(L(it.situation))}</p>${pointList(it.points, '', false)}</div>`;
+    else if (it.mode === 'praes') card = `<div class="card-speak card-slides"><p class="card-theme">Präsentation</p><p class="card-word card-word-sm">${esc(it.theme)}</p>${pointList(it.points, '', false)}</div>`;
+    else if (it.mode === 'react') card = `<div class="card-speak"><p class="situation">${esc(L(it.situation))}</p>${pointList(it.points, '', false)}</div>`;
     let mic = '';
     if (!cur.revealed) {
       if (SP.canListen) {
@@ -597,7 +619,7 @@
     const sec = sections(ss)[key];
     const idx = ['hoeren', 'lesen', 'schreiben', 'sprechen'].indexOf(key) + 1;
     return `<section class="sheet intro">
-      <p class="eyebrow">${esc(t('mockTitle'))} · ${esc(ss.format === 'A2' ? 'Goethe-Zertifikat A2' : 'Start Deutsch 1')} · ${idx} / 4</p>
+      <p class="eyebrow">${esc(t('mockTitle'))} · ${esc({ A1: 'Start Deutsch 1', A2: 'Goethe-Zertifikat A2', B1: 'Goethe-Zertifikat B1' }[ss.format] || 'Start Deutsch 1')} · ${idx} / 4</p>
       <h1>${esc(A1.SKILLS[key].de)} <span class="muted">${S.lang === 'en' ? '· ' + esc(A1.SKILLS[key].en) : ''}</span></h1>
       <p class="lead">${esc(L(sec))}</p>
       <p class="muted">${esc(t('sectionCount', { n: items.length }))} · ${esc(t('sectionMinutes', { m: sec.minutes }))}</p>
@@ -670,7 +692,7 @@
     const num = (x) => (Math.round(x * 10) / 10).toLocaleString(S.lang === 'de' ? 'de-DE' : 'en-GB');
     let overallMock = null;
     const wrong = items.map((it, i) => ({ it, r: res[i] })).filter((x) => !x.r || x.r.score < 0.99);
-    const label = (it) => it.q || it.prompt || L(it.situation) || (it.mode === 'topic' ? `Thema: ${it.theme} – ${it.word}` : it.mode === 'monolog' ? `Thema: ${it.theme}` : it.word) || L(it.task);
+    const label = (it) => it.q || it.prompt || L(it.situation) || (it.mode === 'topic' ? `Thema: ${it.theme} – ${it.word}` : it.mode === 'monolog' || it.mode === 'praes' ? `Thema: ${it.theme}` : it.word) || L(it.task);
     const given = (it, r) => {
       if (!r || r.given == null || r.given === '') return t('noAnswer');
       if (it.type === 'mc') return it.options[r.given];
@@ -691,10 +713,10 @@
         ss.saved = true;
         save();
       }
-      const passed = overall >= 60;
+      const passed = ss.format === 'B1' ? parts.every((x) => x.p >= 60) : overall >= 60;
       mockPart = `<div class="mock-summary">
         <p class="verdict ${passed ? 'is-pass' : 'is-fail'}">${esc(passed ? t('passed') : t('notPassed'))}</p>
-        <p class="muted">${esc(t('passNote'))}</p>
+        <p class="muted">${esc(t(ss.format === 'B1' ? 'passNoteB1' : 'passNote'))}</p>
         <div class="bars">${parts.map((x) => barRow(`${A1.SKILLS[x.k].de}${S.lang === 'en' ? ' · ' + A1.SKILLS[x.k].en : ''}`, x.p, `${x.p} %`)).join('')}</div>
       </div>`;
     }
@@ -860,7 +882,8 @@
   }
 
   function viewExamGuide() {
-    const order = isA2Format() ? ['a2', 'a1'] : ['a1', 'a2'];
+    const first = examFormat().toLowerCase();
+    const order = [first].concat(A1.EXAMS.map((e) => e.id).filter((id) => id !== first));
     const g = A1.EMAIL_GUIDE;
     const exams = order.map((id) => A1.EXAMS.find((e) => e.id === id)).map((e) => `<section class="sheet exam-card">
       <h2>${esc(e.title)}</h2><p class="lead">${esc(L(e.total))}</p>

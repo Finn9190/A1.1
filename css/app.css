@@ -182,14 +182,12 @@ p { margin: 0 0 0.6em; }
 
 /* Level switch */
 .level-pick { margin-bottom: 22px; }
-.level-seg { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); border: 2px solid var(--blue); border-radius: var(--r); overflow: hidden; background: var(--sheet); }
-.level-seg button { display: grid; gap: 2px; text-align: left; padding: 12px 16px; border: 0; border-left: 2px solid var(--blue); background: var(--sheet); color: var(--ink); cursor: pointer; min-height: 64px; min-width: 0; }
-.level-seg button:first-child { border-left: 0; }
+.level-seg { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.level-seg button { display: grid; gap: 2px; text-align: left; padding: 10px 14px; border: 2px solid var(--blue); border-radius: var(--r); background: var(--sheet); color: var(--ink); cursor: pointer; min-height: 60px; min-width: 0; }
 .level-seg button:hover { background: var(--blue-soft); }
 .level-seg button[aria-pressed="true"] { background: var(--blue); color: var(--on-blue); }
-.level-seg button[aria-pressed="true"] + button[aria-pressed="true"] { border-left-color: color-mix(in srgb, var(--on-blue) 40%, var(--blue)); }
-.level-name { font-family: var(--font-display); font-weight: 700; font-size: 1.5rem; line-height: 1.1; }
-.level-sub { font-size: 0.85rem; opacity: 0.85; }
+.level-name { font-family: var(--font-display); font-weight: 700; font-size: 1.4rem; line-height: 1.1; }
+.level-sub { font-size: 0.8rem; opacity: 0.85; }
 .level-chip { background: var(--marker); color: var(--ink); }
 .level-name { display: flex; align-items: center; gap: 8px; }
 .level-box { width: 20px; height: 20px; border: 2px solid currentColor; border-radius: 3px; display: inline-grid; place-items: center; font-size: 0.85rem; flex: none; }
@@ -315,6 +313,7 @@ p { margin: 0 0 0.6em; }
 .card-topic { text-align: center; }
 .card-theme { font-family: var(--font-display); font-weight: 600; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); margin: 0; }
 .card-word { font-family: var(--font-display); font-weight: 700; font-size: 2.6rem; margin: 4px 0; }
+.card-word-sm { font-size: 1.8rem; }
 .card-emoji { font-size: 4rem; margin: 0; line-height: 1.2; }
 .mic { display: flex; flex-wrap: wrap; gap: 14px; align-items: center; margin-bottom: 10px; }
 .mic-btn { background: var(--red); }
@@ -435,8 +434,6 @@ p { margin: 0 0 0.6em; }
 @media (max-width: 760px) {
   .lesson-list, .phrase-groups, .exam-parts, .help-cols { grid-template-columns: 1fr; }
   .level-seg { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .level-seg button:nth-child(3) { border-left: 0; }
-  .level-seg button:nth-child(n+3) { border-top: 2px solid var(--blue); }
   body { font-size: 18px; }
   .home-grid, .two-col { grid-template-columns: 1fr; }
   .tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -444,7 +441,7 @@ p { margin: 0 0 0.6em; }
   .hero h1 { font-size: 2.4rem; }
 }
 @media (max-width: 520px) {
-  .level-seg button { min-height: 56px; padding: 10px 12px; }
+  .level-seg button { min-height: 56px; padding: 8px 10px; }
   .top-inner { flex-wrap: nowrap; padding-block: 8px; }
   .brand-name { display: none; }
   .cd-long { display: none; }

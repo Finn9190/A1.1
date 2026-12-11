@@ -46,6 +46,8 @@ window.A1 = window.A1 || {};
     mapHear: { en: 'Listen to the directions. Where does the person go? Look at the map.', de: 'Hören Sie die Wegbeschreibung. Wohin geht die Person? Sehen Sie auf den Stadtplan.' },
     mapDescribe: { en: 'How do you get to the place with the ★? Choose the right directions.', de: 'Wie kommt man zum Ziel mit ★? Wählen Sie den richtigen Weg.' },
     transport: { en: 'Look at the picture. Which sentence fits?', de: 'Sehen Sie das Bild an. Welcher Satz passt?' },
+    praes: { en: 'Give a short presentation (about 3 minutes). Say something about each slide.', de: 'Halten Sie eine kurze Präsentation (circa 3 Minuten). Sagen Sie etwas zu jeder Folie.' },
+    react: { en: 'React to your partner\'s presentation: thank them, give feedback and ask a question.', de: 'Reagieren Sie auf die Präsentation: bedanken, Rückmeldung geben, eine Frage stellen.' },
   };
 
   const entries = [];
@@ -144,6 +146,28 @@ window.A1 = window.A1 || {};
       model,
       ex: { en: 'In the exam you plan with a partner. Make suggestions, react, and agree at the end.', de: 'In der Prüfung planen Sie mit einer Partnerin / einem Partner. Machen Sie Vorschläge, reagieren Sie und einigen Sie sich.' },
     }), { part: 3 }));
+    (D.PRAES || []).forEach(([topic, theme, model], i) => add(`${pfx}praes-${i}`, 'sprechen', topic, () => ({
+      id: `${pfx}praes-${i}`, skill: 'sprechen', topic, part: 2, type: 'speak', mode: 'praes', task: TASK.praes, theme,
+      points: [
+        { de: 'Folie 1: Thema vorstellen', en: 'Slide 1: introduce the topic', kw: 'thema|sprechen über|möchte über|präsentation' },
+        { de: 'Folie 2: Ihre eigenen Erfahrungen', en: 'Slide 2: your own experience', kw: 'ich selbst|meine erfahrung|bei mir|ich habe|seit' },
+        { de: 'Folie 3: Die Situation in Ihrem Heimatland', en: 'Slide 3: the situation in your home country', kw: 'heimatland|in meinem land|bei uns' },
+        { de: 'Folie 4: Vor- und Nachteile, Ihre Meinung', en: 'Slide 4: pros and cons, your opinion', kw: 'vorteil|nachteil|meinung|finde|einerseits' },
+        { de: 'Folie 5: Abschluss und Dank', en: 'Slide 5: conclusion and thanks', kw: 'danke|vielen dank|zum schluss|abschließend|fragen' },
+      ],
+      model,
+      ex: { en: 'B1 speaking part 2: about 3 minutes. Say one or two sentences per slide and link them (zuerst, außerdem, zum Schluss).', de: 'B1 Sprechen Teil 2: circa 3 Minuten. Pro Folie ein bis zwei Sätze, mit Verbindungen (zuerst, außerdem, zum Schluss).' },
+    }), { part: 2 }));
+    (D.REACT || []).forEach(([topic, situation, model], i) => add(`${pfx}react-${i}`, 'sprechen', topic, () => ({
+      id: `${pfx}react-${i}`, skill: 'sprechen', topic, part: 3, type: 'speak', mode: 'react', task: TASK.react, situation: { en: situation, de: situation },
+      points: [
+        { de: 'Bedanken Sie sich.', en: 'Say thank you', kw: 'danke|vielen dank' },
+        { de: 'Geben Sie eine Rückmeldung (Was war interessant?)', en: 'Give feedback (what was interesting?)', kw: 'interessant|gut fand|gefallen|besonders' },
+        { de: 'Stellen Sie eine Frage.', en: 'Ask a question', kw: 'frage|was|wie|warum|wann|welche' },
+      ],
+      model,
+      ex: { en: 'B1 speaking part 3: react to your partner – thank them, say what you liked, ask one question.', de: 'B1 Sprechen Teil 3: bedanken, Rückmeldung geben, eine Frage stellen.' },
+    }), { part: 3 }));
     (D.GAPS || []).forEach(([topic, q, hint, accepted, en, de], i) => add(`${pfx}gap-${i}`, 'grammatik', topic, () => ({
       id: `${pfx}gap-${i}`, skill: topic.startsWith('g_') ? 'grammatik' : 'wortschatz', topic, type: 'gap', task: TASK.gapType, q, hint, accepted, ex: { en, de },
     }), { skill: topic.startsWith('g_') ? 'grammatik' : 'wortschatz' }));
@@ -159,6 +183,10 @@ window.A1 = window.A1 || {};
   buildStatic(A1.A21, '21');
   LEVEL = 'A2.2';
   buildStatic(A1.A22, '22');
+  LEVEL = 'B1.1';
+  buildStatic(A1.B11, 'b11');
+  LEVEL = 'B1.2';
+  buildStatic(A1.B12, 'b12');
 
   // Speaking part 1 is the same at both levels
   LEVEL = 'all';
@@ -927,6 +955,98 @@ window.A1 = window.A1 || {};
       ex: { en: `Future: werden + infinitive at the end. werden: ich werde, du wirst, er wird, wir werden, ihr werdet.`, de: `Futur: werden + Infinitiv → ${WERDEN[pi]}` } },
     mcWith(WERDEN[pi], [WURDE[pi], pick(WERDEN.filter((x) => x !== WERDEN[pi]))]));
   }));
+  LEVEL = 'A1.1';
+
+
+  // ---------------- B1 templates ----------------
+  const B1T = A1.B1T;
+  LEVEL = 'B1.1';
+  B1T.NEBENSATZ.forEach(([main, conj, subj, rest, verb], i) => add(`neb1-${i}`, 'grammatik', 'g_nebensatz_b1', () => {
+    const j = (...a) => a.filter(Boolean).join(' ');
+    return Object.assign({ id: `neb1-${i}`, skill: 'grammatik', topic: 'g_nebensatz_b1', type: 'mc', task: TASK.gap, q: `${main}, ___.`,
+      ex: { en: `After ${conj} the conjugated verb goes to the END: ${j(conj, subj, rest, verb)}.`, de: `${conj}: Verb am Ende → ${j(conj, subj, rest, verb)}` } },
+    mcFromFirst(uniq([j(conj, subj, rest, verb), j(conj, subj, verb, rest), j(conj, verb, subj, rest), j(conj, verb, rest, subj)]).slice(0, 3)));
+  }));
+  const HATTE = ['hatte', 'hattest', 'hatte', 'hatten', 'hattet'], WAR = ['war', 'warst', 'war', 'waren', 'wart'];
+  A1.PERFEKT.forEach((v) => {
+    const k = v.inf.replace(/[^a-zäöüß]/g, '');
+    add(`plq-${k}`, 'grammatik', 'g_plusquam', () => {
+      const [subj, pi] = pick(SUBJ5);
+      const right = (v.aux === 'sein' ? WAR : HATTE)[pi];
+      const wrong = (v.aux === 'sein' ? HATTE : WAR)[pi];
+      const pres = (v.aux === 'sein' ? A1.IRREGULAR.sein : A1.IRREGULAR.haben)[pi];
+      return Object.assign({ id: `plq-${k}`, skill: 'grammatik', topic: 'g_plusquam', type: 'mc', task: TASK.gap,
+        q: `Bevor ich anrief, ___ ${subj} ${v.rest} ___.`,
+        ex: { en: `Plusquamperfekt = hatte/war + participle (something before another past event). ${v.inf} → ${v.aux === 'sein' ? 'war' : 'hatte'} ${v.part}.`, de: `Plusquamperfekt: ${right} … ${v.part}` } },
+      mcFromFirst([`${right} … ${v.part}`, `${wrong} … ${v.part}`, `${pres} … ${v.part}`]));
+    });
+  });
+  const GEN_ART = { der: 'des', das: 'des', die: 'der' };
+  B1T.GENITIV.forEach(([w, art, gen, type]) => add(`gen-${w.toLowerCase()}`, 'grammatik', 'g_genitiv', () => {
+    const right = GEN_ART[art];
+    const q = type === 'p' ? `Das ist das Auto ${right === 'des' ? '___' : '___'} ${gen}.` : `Die Farbe ___ ${gen} gefällt mir.`;
+    return Object.assign({ id: `gen-${w.toLowerCase()}`, skill: 'grammatik', topic: 'g_genitiv', type: 'mc', task: TASK.gap, q,
+      ex: { en: `Genitive: ${art} ${w} → ${right} ${gen}. Masculine/neuter: des + -(e)s; feminine and plural: der.`, de: `Genitiv: ${right} ${gen}` } },
+    mcWith(right, art === 'die' ? ['die', 'des'] : ['dem', 'der']));
+  }));
+  B1T.NDEKL.forEach(([w, form, en]) => add(`ndk-${w.toLowerCase()}`, 'grammatik', 'g_ndekl', () => {
+    const kind = pick(['akk', 'dat', 'nom']);
+    const q = kind === 'akk' ? `Kennst du den neuen ___?` : kind === 'dat' ? `Ich habe mit dem ___ gesprochen.` : `Der ___ wartet schon.`;
+    const right = kind === 'nom' ? w : form;
+    return Object.assign({ id: `ndk-${w.toLowerCase()}`, skill: 'grammatik', topic: 'g_ndekl', type: 'mc', task: TASK.gap, q, hintText: en,
+      ex: { en: `n-declension: der ${w}, den/dem/des ${form}. Only the nominative singular has no -(e)n.`, de: `der ${w} → den/dem/des ${form}` } },
+    mcWith(right, uniq([kind === 'nom' ? form : w, w + 's', form + 's']).filter((x) => x !== right)));
+  }));
+  const ADJ0 = { akk: { der: 'en', die: 'e', das: 'es' }, dat: { der: 'em', die: 'er', das: 'em' }, nom: { der: 'er', die: 'e', das: 'es' } };
+  B1T.ADJ0_NOUNS.forEach(([w, art]) => add(`adj0-${w.toLowerCase()}`, 'grammatik', 'g_adjektiv2', () => {
+    const adj = pick(B1T.ADJ0_WORDS); const kind = pick(['akk', 'dat', 'nom']);
+    const end = ADJ0[kind][art];
+    const q = kind === 'akk' ? `Ich kaufe gern ___ ${w}. (${adj})` : kind === 'dat' ? `Mit ___ ${w} schmeckt es besser. (${adj})` : `___ ${w} ist gesund. (${adj})`;
+    const others = ['er', 'e', 'es', 'en', 'em'].filter((x) => x !== end);
+    const shown = (e) => (kind === 'nom' ? (adj + e).replace(/^./, (c) => c.toUpperCase()) : adj + e);
+    return Object.assign({ id: `adj0-${w.toLowerCase()}`, skill: 'grammatik', topic: 'g_adjektiv2', type: 'mc', task: TASK.gap, q,
+      ex: { en: `No article → the adjective takes the article ending: (${kind === 'akk' ? 'den' : kind === 'dat' ? (art === 'die' ? 'der' : 'dem') : art}) → ${adj}${end} ${w}.`, de: `ohne Artikel: ${adj}${end} ${w}` } },
+    mcFromFirst([shown(end)].concat(sample(others, 2).map(shown))));
+  }));
+  const SUBJ_P = [['ich', 0], ['er', 2], ['Maria', 2], ['wir', 3], ['sie (Plural)', 5]];
+  B1T.PRAET_B1.forEach(([inf, f]) => add(`prt1-${inf}`, 'grammatik', 'g_praeteritum', () => {
+    const [subj, pi] = pick(SUBJ_P);
+    const regular = /te$/.test(f);
+    const plural = regular ? f + 'n' : f + (/e$/.test(f) ? 'n' : 'en');
+    const right = pi === 3 || pi === 5 ? plural : f;
+    const stem = inf.replace(/e?n$/, '');
+    const d = uniq([pi === 3 || pi === 5 ? f : plural, stem + 'te', conjugate(inf)[pi], inf]).filter((x) => x !== right);
+    return Object.assign({ id: `prt1-${inf}`, skill: 'grammatik', topic: 'g_praeteritum', type: 'mc', task: TASK.gap,
+      q: `Damals ___ ${subj} … (${inf}, Präteritum)`,
+      ex: { en: `${inf} → ich/er ${f}, wir/sie ${plural}. In the Präteritum, ich and er/sie have the same form (no ending).`, de: `${inf}: ich/er ${f}, wir/sie ${plural}` } },
+    mcWith(right, sample(d, 2)));
+  }));
+  LEVEL = 'B1.2';
+  B1T.PASSIV_PRAET.forEach(([subj, sg, rest, part], i) => add(`pasp-${i}`, 'grammatik', 'g_passiv2', () => {
+    const kind = pick(['praet', 'perf']);
+    if (kind === 'praet') {
+      return Object.assign({ id: `pasp-${i}`, skill: 'grammatik', topic: 'g_passiv2', type: 'mc', task: TASK.gap, q: `${subj} ___ ${rest} ${part}.`,
+        ex: { en: `Passive past: ${sg ? 'wurde' : 'wurden'} + participle.`, de: `Passiv Präteritum: ${sg ? 'wurde' : 'wurden'} + ${part}` } },
+      mcWith(sg ? 'wurde' : 'wurden', [sg ? 'wurden' : 'wurde', sg ? 'wird' : 'werden']));
+    }
+    return Object.assign({ id: `pasp-${i}`, skill: 'grammatik', topic: 'g_passiv2', type: 'mc', task: TASK.gap, q: `${subj} ${sg ? 'ist' : 'sind'} ${rest} ${part} ___.`,
+      ex: { en: 'Passive Perfekt: ist/sind + participle + worden (never geworden).', de: 'Passiv Perfekt: ist/sind + Partizip + worden' } },
+    mcWith('worden', ['geworden', 'werden']));
+  }));
+  const HAETTE = ['hätte', 'hättest', 'hätte', 'hätten', 'hättet'], WAERE = ['wäre', 'wärst', 'wäre', 'wären', 'wärt'];
+  A1.PERFEKT.forEach((v) => {
+    const k = v.inf.replace(/[^a-zäöüß]/g, '');
+    add(`k2v-${k}`, 'grammatik', 'g_konjunktiv2', () => {
+      const [subj, pi] = pick(SUBJ5);
+      const right = (v.aux === 'sein' ? WAERE : HAETTE)[pi];
+      const wrong = (v.aux === 'sein' ? HAETTE : WAERE)[pi];
+      const past = (v.aux === 'sein' ? WAR : HATTE)[pi];
+      return Object.assign({ id: `k2v-${k}`, skill: 'grammatik', topic: 'g_konjunktiv2', type: 'mc', task: TASK.gap,
+        q: `Eigentlich ___ ${subj} ${v.rest} ___, aber dann kam etwas dazwischen.`,
+        ex: { en: `Konjunktiv II past (unreal): ${v.aux === 'sein' ? 'wäre' : 'hätte'} + participle → ${right} … ${v.part}.`, de: `Konjunktiv II Vergangenheit: ${right} … ${v.part}` } },
+      mcFromFirst([`${right} … ${v.part}`, `${wrong} … ${v.part}`, `${past} … ${v.part}`]));
+    });
+  });
   LEVEL = 'A1.1';
 
   // ---------------- Public API ----------------

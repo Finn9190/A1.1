@@ -1,6 +1,6 @@
-# Deutsch-Trainer A1–A2 (A1.1, A1.2, A2.1, A2.2)
+# Deutsch-Trainer A1–B1 (A1.1, A1.2, A2.1, A2.2, B1.1, B1.2)
 
-A practice app for German levels A1.1, A1.2, A2.1 and A2.2. It runs in any browser on a computer, with no install and no account.
+A practice app for German levels A1.1, A1.2, A2.1, A2.2, B1.1 and B1.2. It runs in any browser on a computer, with no install and no account.
 
 The exam parts follow the Goethe-Institut **"Start Deutsch 1"** (A1) format: **Hören, Lesen, Schreiben, Sprechen**.
 
@@ -11,8 +11,10 @@ The exam parts follow the Goethe-Institut **"Start Deutsch 1"** (A1) format: **H
   - **A1.2**: Perfekt, war/hatte, dative, wo?/wohin?, dürfen/sollen/wollen, du/ihr commands, comparatives. Topics include health, home, travel, clothes, celebrations and offices.
   - **A2.1**: weil/dass/wenn, reflexive verbs, verbs with prepositions, modal verbs in the past, adjective endings. Topics include work and job applications, media, school and clubs.
   - **A2.2**: Konjunktiv II (hätte, wäre, würde, sollte), relative clauses, indirect questions, als/wenn, Präteritum, passive, zu + infinitive. Topics include the environment, online shopping and complaints.
+  - **B1.1**: Präteritum, Plusquamperfekt, obwohl, damit / um … zu, nachdem / bevor / während / seit / bis / falls, genitive with wegen / trotz / während, n-declension, adjectives without article, relative clauses with prepositions, wo, was.
+  - **B1.2**: passive in the past, Perfekt and with modal verbs, Konjunktiv II in the past, two-part conjunctions (sowohl … als auch, weder … noch, je … desto), lassen, ohne / statt … zu, indem, so … dass, participles as adjectives. Topics include society, politics, consumers and contracts, and the environment.
 
-  Everything follows the chosen levels: practice rounds, mistake review, word cards and topics. The mock exam uses the **Start Deutsch 1** format for A1 and the **Goethe-Zertifikat A2** format as soon as an A2 level is selected.
+  Everything follows the chosen levels: practice rounds, mistake review, word cards and topics. The mock exam uses the **Start Deutsch 1** format for A1, the **Goethe-Zertifikat A2** format as soon as an A2 level is selected, and the **Goethe-Zertifikat B1** format (each module passed separately) as soon as a B1 level is selected. The exam guide also explains the **DTZ** (integration course exam).
 - **Course-book style exercises:**
   - Typed fill-in-the-gap ("Ergänzen Sie in der richtigen Form")
   - "Was passt?" dialogue pairs
@@ -88,6 +90,8 @@ All content is in plain JavaScript files in `js/data/`:
 | `a2plus.js` | Extra A2 grammar (dative verbs, stellen/stehen, ein + adjective, deshalb/trotzdem, Futur, jemand/niemand), listening, reading, writing, speaking |
 | `lessons.js` | Grammar explanations, exam guides and the email guide |
 | `redemittel.js` | Useful phrases by situation |
+| `b1.js` | All B1.1 and B1.2 content: vocabulary, listening, reading, grammar, writing, speaking (planning, presentation, feedback) |
+| `b1lessons.js` | B1 grammar explanations, B1 phrases and the B1 and DTZ exam guides |
 
 After editing, run the check:
 

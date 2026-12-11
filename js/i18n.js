@@ -33,6 +33,8 @@ A1.TOPICS = {
   medien: { en: 'Media & technology', de: 'Medien & Technik' },
   schule: { en: 'School & learning', de: 'Schule & Lernen' },
   umwelt: { en: 'Nature & environment', de: 'Natur & Umwelt' },
+  gesellschaft: { en: 'Society & politics', de: 'Gesellschaft & Politik' },
+  konsum: { en: 'Consumers & contracts', de: 'Konsum & Verträge' },
   g_fragen: { en: 'Question words', de: 'W-Fragen' },
   g_verben: { en: 'Verbs (present tense)', de: 'Verben im Präsens' },
   g_seinhaben: { en: 'sein & haben', de: 'sein & haben' },
@@ -64,6 +66,18 @@ A1.TOPICS = {
   g_konnektor: { en: 'deshalb, trotzdem, dann', de: 'deshalb, trotzdem, dann' },
   g_futur: { en: 'Future (werden + infinitive)', de: 'Futur I' },
   g_indefinit: { en: 'jemand, niemand, etwas, man', de: 'jemand, niemand, etwas, man' },
+  g_plusquam: { en: 'Past perfect (hatte gemacht)', de: 'Plusquamperfekt' },
+  g_nebensatz_b1: { en: 'obwohl, damit, nachdem, falls, indem …', de: 'obwohl, damit, nachdem, falls, indem …' },
+  g_genitiv: { en: 'Genitive (des, wegen, trotz)', de: 'Genitiv (des, wegen, trotz)' },
+  g_ndekl: { en: 'n-declension (den Kollegen)', de: 'n-Deklination' },
+  g_adjektiv2: { en: 'Adjectives without article', de: 'Adjektive ohne Artikel' },
+  g_relativ2: { en: 'Relative clauses with prepositions', de: 'Relativsätze mit Präposition, wo, was' },
+  g_passiv2: { en: 'Passive past & with modals', de: 'Passiv Vergangenheit & mit Modalverb' },
+  g_konjunktiv2: { en: 'Konjunktiv II past (hätte gemacht)', de: 'Konjunktiv II Vergangenheit' },
+  g_doppelkonj: { en: 'sowohl … als auch, je … desto', de: 'Zweiteilige Konnektoren' },
+  g_lassen: { en: 'lassen', de: 'lassen' },
+  g_infinitiv: { en: 'ohne … zu, statt … zu', de: 'ohne … zu, statt … zu' },
+  g_partizip: { en: 'Participles as adjectives', de: 'Partizipien als Adjektiv' },
 };
 
 A1.SECTIONS = {
@@ -80,6 +94,13 @@ A1.SECTIONS_A2 = {
   sprechen: { minutes: 15, en: 'Ask and answer questions, talk about yourself, and plan something together.', de: 'Fragen und antworten Sie, erzählen Sie von sich und planen Sie etwas zusammen.' },
 };
 
+A1.SECTIONS_B1 = {
+  hoeren: { minutes: 40, en: 'Short announcements and messages, a guided tour or talk, a conversation and a radio discussion (who says what?).', de: 'Kurze Ansagen und Nachrichten, eine Führung oder ein Vortrag, ein Gespräch und eine Radiodiskussion (wer sagt was?).' },
+  lesen: { minutes: 65, en: 'A blog, a newspaper article, ads for different people, opinions in a forum and a set of rules.', de: 'Ein Blog, ein Zeitungsartikel, Anzeigen für verschiedene Personen, Meinungen in einem Forum und Regeln.' },
+  schreiben: { minutes: 60, en: 'An informal email (~80 words), an opinion for a forum (~80 words) and a formal email (~40 words).', de: 'Eine informelle E-Mail (circa 80 Wörter), eine Meinung für ein Forum (circa 80 Wörter) und eine formelle E-Mail (circa 40 Wörter).' },
+  sprechen: { minutes: 15, en: 'Plan something together, give a short presentation, react to your partner\'s presentation.', de: 'Gemeinsam etwas planen, eine kurze Präsentation halten, auf die Präsentation reagieren.' },
+};
+
 A1.I18N = {
   en: {
     learnTitle: 'Learn and look things up',
@@ -90,7 +111,7 @@ A1.I18N = {
     phrasesSub: 'What to say in everyday situations and in the exam',
     phrasesLead: 'Phrases sorted by situation. Tap 🔊 to hear them – say them out loud after the voice.',
     examTitle: 'Exam guide',
-    examSub: 'How the A1 and A2 exams work, with tips',
+    examSub: 'How the A1, A2, B1 and DTZ exams work, with tips',
     examLead: 'What happens in each part of the exam, how long it takes, and what helps.',
     emailGuide: 'How to write an email',
     emailStart: 'Start',
@@ -114,6 +135,9 @@ A1.I18N = {
     levelSub_A12: 'Perfekt, Dativ, travel, health',
     levelSub_A21: 'weil/dass/wenn, sich freuen, adjective endings',
     levelSub_A22: 'würde/hätte, relative clauses, passive',
+    levelSub_B11: 'obwohl, damit, Plusquamperfekt, genitive',
+    levelSub_B12: 'passive past, hätte gemacht, je … desto',
+    mockSubB1: 'Like the Goethe B1 exam: Hören, Lesen, Schreiben, Sprechen – about 3 hours (each part is passed separately)',
     levelHint: 'Tap one level, or several to mix them. Now practising:',
     mockSubA2: 'Like the Goethe A2 exam: Hören, Lesen, Schreiben, Sprechen – about 105 minutes',
     byLevelTitle: 'By level',
@@ -217,6 +241,7 @@ A1.I18N = {
     passed: 'Passed',
     notPassed: 'Not passed yet',
     passNote: 'You need 60 % to pass.',
+    passNoteB1: 'B1: each part (module) needs at least 60 %.',
     mockHistory: 'Mock exams',
     mockResult: 'Mock exam result',
     part: 'Part {n}',
@@ -259,7 +284,7 @@ A1.I18N = {
     emptyPool: 'No questions for this choice yet.',
     lastMock: 'Last mock exam: {p} %',
     mic: 'Microphone',
-    examInfo: 'Mock exams follow the Goethe exams "Start Deutsch 1" (A1) and "Goethe-Zertifikat A2".',
+    examInfo: 'Mock exams follow the Goethe exams "Start Deutsch 1" (A1), "Goethe-Zertifikat A2" and "Goethe-Zertifikat B1".',
   },
   de: {
     learnTitle: 'Lernen und nachschlagen',
@@ -270,7 +295,7 @@ A1.I18N = {
     phrasesSub: 'Was man im Alltag und in der Prüfung sagt',
     phrasesLead: 'Redemittel nach Situationen. Tippen Sie auf 🔊 und sprechen Sie laut nach.',
     examTitle: 'Prüfungsinfos',
-    examSub: 'So funktionieren die Prüfungen A1 und A2 – mit Tipps',
+    examSub: 'So funktionieren die Prüfungen A1, A2, B1 und DTZ – mit Tipps',
     examLead: 'Was passiert in jedem Prüfungsteil, wie lange dauert er und was hilft?',
     emailGuide: 'So schreiben Sie eine E-Mail',
     emailStart: 'Anfang',
@@ -294,6 +319,9 @@ A1.I18N = {
     levelSub_A12: 'Perfekt, Dativ, Reisen, Gesundheit',
     levelSub_A21: 'weil/dass/wenn, sich freuen, Adjektivendungen',
     levelSub_A22: 'würde/hätte, Relativsätze, Passiv',
+    levelSub_B11: 'obwohl, damit, Plusquamperfekt, Genitiv',
+    levelSub_B12: 'Passiv Vergangenheit, hätte gemacht, je … desto',
+    mockSubB1: 'Wie die Prüfung Goethe-Zertifikat B1: Hören, Lesen, Schreiben, Sprechen – circa 3 Stunden (jeder Teil zählt einzeln)',
     levelHint: 'Tippen Sie ein Niveau an – oder mehrere zum Mischen. Sie üben jetzt:',
     mockSubA2: 'Wie die Prüfung Goethe-Zertifikat A2: Hören, Lesen, Schreiben, Sprechen – circa 105 Minuten',
     byLevelTitle: 'Nach Niveau',
@@ -397,6 +425,7 @@ A1.I18N = {
     passed: 'Bestanden',
     notPassed: 'Noch nicht bestanden',
     passNote: 'Zum Bestehen brauchen Sie 60 %.',
+    passNoteB1: 'B1: Jeder Teil (jedes Modul) braucht mindestens 60 %.',
     mockHistory: 'Probeprüfungen',
     mockResult: 'Ergebnis der Probeprüfung',
     part: 'Teil {n}',
@@ -439,6 +468,6 @@ A1.I18N = {
     emptyPool: 'Für diese Auswahl gibt es noch keine Fragen.',
     lastMock: 'Letzte Probeprüfung: {p} %',
     mic: 'Mikrofon',
-    examInfo: 'Die Probeprüfungen folgen den Goethe-Prüfungen „Start Deutsch 1“ (A1) und „Goethe-Zertifikat A2“.',
+    examInfo: 'Die Probeprüfungen folgen den Goethe-Prüfungen „Start Deutsch 1“ (A1), „Goethe-Zertifikat A2“ und „Goethe-Zertifikat B1“.',
   },
 };

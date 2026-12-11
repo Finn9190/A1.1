@@ -9,7 +9,7 @@ const root = path.join(__dirname, '..');
 const ctx = { window: {}, console };
 ctx.window = ctx;
 vm.createContext(ctx);
-['js/data/vocab.js', 'js/data/hoeren.js', 'js/data/lesen.js', 'js/data/grammatik.js', 'js/data/schreiben.js', 'js/data/sprechen.js', 'js/data/a12.js', 'js/data/a2.js', 'js/data/uebungen.js', 'js/data/a2plus.js', 'js/data/lessons.js', 'js/data/redemittel.js', 'js/util.js', 'js/bank.js']
+['js/data/vocab.js', 'js/data/hoeren.js', 'js/data/lesen.js', 'js/data/grammatik.js', 'js/data/schreiben.js', 'js/data/sprechen.js', 'js/data/a12.js', 'js/data/a2.js', 'js/data/uebungen.js', 'js/data/a2plus.js', 'js/data/lessons.js', 'js/data/redemittel.js', 'js/data/b1.js', 'js/data/b1lessons.js', 'js/util.js', 'js/bank.js']
   .forEach((f) => vm.runInContext(fs.readFileSync(path.join(root, f), 'utf8'), ctx, { filename: f }));
 
 const { entries } = ctx.A1.bank;
@@ -22,7 +22,7 @@ entries.forEach((e) => {
   ids.add(e.id);
   counts[e.skill] = (counts[e.skill] || 0) + 1;
   levels[e.level] = (levels[e.level] || 0) + 1;
-  if (!['A1.1', 'A1.2', 'A2.1', 'A2.2', 'all'].includes(e.level)) problems.push(`${e.id}: bad level ${e.level}`);
+  if (!['A1.1', 'A1.2', 'A2.1', 'A2.2', 'B1.1', 'B1.2', 'all'].includes(e.level)) problems.push(`${e.id}: bad level ${e.level}`);
   for (let run = 0; run < 15; run++) {
     let it;
     try { it = e.make(); } catch (err) { problems.push(`${e.id}: make() threw ${err.message}`); break; }
